@@ -2,11 +2,11 @@ name: F-Droid deposu aynası
 
 # gelecekbilimde.github.io/Android'deki F-Droid deposunu eski adreste (gelecekbilimde.github.io/android-new)
 # yayımlar. Depo android-new'den Android'e taşındı; GitHub Pages eski adresi yönlendirmediği için eski
-# adresi ekleyen kullanıcılar güncellemeleri buradan almaya devam eder. 6 saatte bir yenilenir.
+# adresi ekleyen kullanıcılar güncellemeleri buradan almaya devam eder. saatte bir yenilenir.
 
 on:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
   push:
     branches: [main]

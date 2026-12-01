@@ -7,4 +7,4 @@ Bu depo yalnızca F-Droid deposunu eski adreste yayımlamaya devam eder; böylec
 - Eski adres (ayna): `https://gelecekbilimde.github.io/android-new/fdroid/repo`
 - Yeni adres: `https://gelecekbilimde.github.io/Android/fdroid/repo`
 
-İki adresteki dosyalar aynıdır ve aynı anahtarla imzalıdır. Yeni ekleyecekseniz yeni adresi kullanın. Ayna 6 saatte bir yenilenir (`.github/workflows/mirror.yml`).
+İki adresteki dosyalar aynıdır ve aynı anahtarla imzalıdır. Yeni ekleyecekseniz yeni adresi kullanın. Ayna saatte bir yenilenir (`.github/workflows/mirror.yml`).
