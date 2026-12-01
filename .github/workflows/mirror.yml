@@ -2,11 +2,12 @@ name: F-Droid deposu aynası
 
 # gelecekbilimde.github.io/Android'deki F-Droid deposunu eski adreste (gelecekbilimde.github.io/android-new)
 # yayımlar. Depo android-new'den Android'e taşındı; GitHub Pages eski adresi yönlendirmediği için eski
-# adresi ekleyen kullanıcılar güncellemeleri buradan almaya devam eder. saatte bir yenilenir.
+# adresi ekleyen kullanıcılar güncellemeleri buradan almaya devam eder.
+# 5 dakikada bir bakılır; yalnızca yeni adreste depo değiştiyse (entry.json farklıysa) kopyalanıp yayımlanır.
 
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -28,10 +29,29 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Değişiklik var mı?
+        id: check
+        run: |
+          new=$(curl -fsSL "https://gelecekbilimde.github.io/Android/fdroid/repo/entry.json" | sha256sum | cut -d' ' -f1)
+          old=$(curl -fsSL "https://gelecekbilimde.github.io/android-new/fdroid/repo/entry.json" 2>/dev/null | sha256sum | cut -d' ' -f1 || true)
+          echo "yeni=$new ayna=$old"
+          if [ "$new" = "$old" ] && [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Ayna güncel."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Kopyala
+        if: steps.check.outputs.changed == 'true'
         run: python3 mirror.py public
+
       - uses: actions/upload-pages-artifact@v3
+        if: steps.check.outputs.changed == 'true'
         with:
           path: public
+
       - id: deploy
+        if: steps.check.outputs.changed == 'true'
         uses: actions/deploy-pages@v4
