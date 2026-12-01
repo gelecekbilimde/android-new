@@ -8,6 +8,8 @@ name: F-Droid deposu aynası
 on:
   schedule:
     - cron: "*/5 * * * *"
+    # GitHub, 60 gün etkinlik olmayan depolarda zamanlanmış iş akışlarını durdurur; ayda bir küçük bir commit atılır.
+    - cron: "0 3 1 * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -22,7 +24,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  keepalive:
+    if: github.event.schedule == '0 3 1 * *'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          date -u +%Y-%m-%d > .keepalive
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .keepalive
+          git commit -m "Aylık canlı tutma" || exit 0
+          git push
+
   mirror:
+    if: github.event.schedule != '0 3 1 * *'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
